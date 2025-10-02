@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flavor Haven | Online Order</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        
+        .menu-item {
+            transition: all 0.3s ease;
+        }
+        
+        .menu-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        .cart-summary {
+            transition: all 0.3s ease;
+        }
+        
+        .payment-field {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+        }
+        
+        .payment-field.active {
+            max-height: 200px;
+        }
+        
+        .order-summary {
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .floating-label {
+            position: absolute;
+            top: 0.75rem;
+            left: 1rem;
+            transition: all 0.2s ease;
+            pointer-events: none;
+            color: #9ca3af;
+        }
+        
+        .input-field:focus + .floating-label,
+        .input-field:not(:placeholder-shown) + .floating-label {
+            top: -0.5rem;
+            left: 0.75rem;
+            font-size: 0.75rem;
+            color: #4f46e5;
+            background: white;
+            padding: 0 0.25rem;
+        }
+    </style>
+</head>
+<body class="py-8">
+    <div class="container mx-auto px-4 max-w-6xl">
+        <header class="text-center mb-10">
+            <h1 class="text-4xl font-bold text-indigo-700 mb-2">Flavor Haven</h1>
+            <p class="text-lg text-gray-600">Savor the taste of perfection</p>
+            <div class="w-24 h-1 bg-gradient-to-r from-indigo-500 to-purple-500 mx-auto mt-4 rounded-full"></div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Menu Section -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-2xl shadow-lg p-6 mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                        <i class="fas fa-utensils mr-3 text-indigo-600"></i>Our Menu
+                    </h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="menu-container">
+                        <!-- Menu items will be dynamically generated here -->
+                    </div>
+                </div>
+                
+                <!-- Customer Information -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                        <i class="fas fa-user-circle mr-3 text-indigo-600"></i>Your Information
+                    </h2>
+                    
+                    <form id="order-form">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="relative">
+                                <input type="text" id="name" class="input-field w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder=" ">
+                                <label for="name" class="floating-label">Full Name</label>
+                            </div>
+                            
+                            <div class="relative">
+                                <input type="text" id="phone" class="input-field w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder=" ">
+                                <label for="phone" class="floating-label">Phone Number</label>
+                            </div>
+                            
+                            <div class="md:col-span-2 relative">
+                                <textarea id="address" class="input-field w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" rows="3" placeholder=" "></textarea>
+                                <label for="address" class="floating-label">Delivery Address</label>
+                            </div>
+                            
+                            <div class="md:col-span-2">
+                                <h3 class="text-lg font-semibold text-gray-700 mb-3">Delivery Option</h3>
+                                <div class="flex space-x-6">
+                                    <label class="flex items-center">
+                                        <input type="radio" name="delivery" value="home" class="h-5 w-5 text-indigo-600 focus:ring-indigo-500" checked>
+                                        <span class="ml-2 text-gray-700">Home Delivery</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="radio" name="delivery" value="pickup" class="h-5 w-5 text-indigo-600 focus:ring-indigo-500">
+                                        <span class="ml-2 text-gray-700">Pickup</span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="md:col-span-2">
+                                <h3 class="text-lg font-semibold text-gray-700 mb-3">Payment Method</h3>
+                                <select id="payment-method" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                    <option value="card">Credit/Debit Card</option>
+                                    <option value="upi">UPI</option>
+                                    <option value="cash">Cash on Delivery</option>
+                                </select>
+                                
+                                <!-- Card Payment Fields -->
+                                <div id="card-fields" class="payment-field mt-4 grid grid-cols-2 gap-4">
+                                    <div class="relative">
+                                        <input type="text" id="card-number" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder=" ">
+                                        <label for="card-number" class="floating-label">Card Number</label>
+                                    </div>
+                                    <div class="relative">
+                                        <input type="text" id="card-expiry" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder=" ">
+                                        <label for="card-expiry" class="floating-label">MM/YY</label>
+                                    </div>
+                                    <div class="relative">
+                                        <input type="text" id="card-cvv" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder=" ">
+                                        <label for="card-cvv" class="floating-label">CVV</label>
+                                    </div>
+                                    <div class="relative">
+                                        <input type="text" id="card-name" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder=" ">
+                                        <label for="card-name" class="floating-label">Name on Card</label>
+                                    </div>
+                                </div>
+                                
+                                <!-- UPI Payment Fields -->
+                                <div id="upi-fields" class="payment-field mt-4">
+                                    <div class="relative">
+                                        <input type="text" id="upi-id" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder=" ">
+                                        <label for="upi-id" class="floating-label">UPI ID</label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="md:col-span-2 flex justify-end">
+                                <button type="submit" class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-semibold py-3 px-8 rounded-lg shadow-md hover:shadow-lg transition duration-300 flex items-center">
+                                    <i class="fas fa-paper-plane mr-2"></i> Place Order
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Cart Summary -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-2xl shadow-lg p-6 sticky top-6">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                        <i class="fas fa-shopping-cart mr-3 text-indigo-600"></i>Your Order
+                    </h2>
+                    
+                    <div id="cart-items" class="mb-6">
+                        <!-- Cart items will be dynamically generated here -->
+                        <p class="text-gray-500 text-center py-4">Your cart is empty</p>
+                    </div>
+                    
+                    <div class="border-t border-gray-200 pt-4">
+                        <div class="flex justify-between mb-2">
+                            <span class="text-gray-600">Subtotal</span>
+                            <span id="subtotal" class="font-medium">$0.00</span>
+                        </div>
+                        <div class="flex justify-between mb-2">
+                            <span class="text-gray-600">Delivery Fee</span>
+                            <span id="delivery-fee" class="font-medium">$2.99</span>
+                        </div>
+                        <div class="flex justify-between mb-2">
+                            <span class="text-gray-600">Tax</span>
+                            <span id="tax" class="font-medium">$0.00</span>
+                        </div>
+                        <div class="flex justify-between text-lg font-bold mt-4 pt-4 border-t border-gray-200">
+                            <span>Total</span>
+                            <span id="total" class="text-indigo-700">$0.00</span>
+                        </div>
+                    </div>
+                    
+                    <div id="last-order" class="mt-6 p-4 bg-indigo-50 rounded-lg hidden">
+                        <h3 class="font-semibold text-indigo-700 mb-2 flex items-center">
+                            <i class="fas fa-history mr-2"></i> Your Last Order
+                        </h3>
+                        <div id="last-order-details"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Summary Modal -->
+    <div id="order-summary-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-2xl shadow-xl p-6 max-w-md w-full mx-4 order-summary">
+            <div class="text-center mb-6">
+                <i class="fas fa-check-circle text-5xl text-green-500 mb-4"></i>
+                <h2 class="text-2xl font-bold text-gray-800">Order Confirmed!</h2>
+                <p class="text-gray-600 mt-2">Thank you for your order</p>
+            </div>
+            
+            <div id="order-summary-details" class="mb-6">
+                <!-- Order details will be populated here -->
+            </div>
+            
+            <div class="flex justify-between">
+                <button id="close-summary" class="bg-gray-200 text-gray-800 font-medium py-2 px-4 rounded-lg hover:bg-gray-300 transition duration-300">
+                    Close
+                </button>
+                <button id="new-order" class="bg-indigo-600 text-white font-medium py-2 px-4 rounded-lg hover:bg-indigo-700 transition duration-300">
+                    New Order
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Menu data
+        const menuItems = [
+            { id: 1, name: "Margherita Pizza", description: "Classic tomato sauce and mozzarella", price: 12.99, image: "🍕" },
+            { id: 2, name: "Pepperoni Pizza", description: "Pepperoni, tomato sauce, and mozzarella", price: 14.99, image: "🍕" },
+            { id: 3, name: "BBQ Chicken Pizza", description: "BBQ sauce, chicken, red onions, cilantro", price: 16.99, image: "🍕" },
+            { id: 4, name: "Classic Burger", description: "Beef patty, lettuce, tomato, onion, pickles", price: 10.99, image: "🍔" },
+            { id: 5, name: "Bacon Cheeseburger", description: "Beef patty, bacon, cheese, special sauce", price: 13.99, image: "🍔" },
+            { id: 6, name: "Veggie Burger", description: "Plant-based patty, avocado, sprouts", price: 11.99, image: "🍔" },
+            { id: 7, name: "Spaghetti Carbonara", description: "Creamy sauce with pancetta and parmesan", price: 14.99, image: "🍝" },
+            { id: 8, name: "Fettuccine Alfredo", description: "Creamy Alfredo sauce with parmesan", price: 13.99, image: "🍝" },
+            { id: 9, name: "Chicken Alfredo", description: "Fettuccine with grilled chicken and Alfredo sauce", price: 16.99, image: "🍝" },
+            { id: 10, name: "Caesar Salad", description: "Romaine lettuce, croutons, parmesan, Caesar dressing", price: 9.99, image: "🥗" },
+            { id: 11, name: "Greek Salad", description: "Cucumbers, tomatoes, olives, feta cheese", price: 10.99, image: "🥗" },
+            { id: 12, name: "Chocolate Brownie", description: "Warm chocolate brownie with ice cream", price: 6.99, image: "🍫" }
+        ];
+
+        // Cart state
+        let cart = [];
+        const taxRate = 0.08; // 8% tax
+        const deliveryFee = 2.99;
+
+        // DOM elements
+        const menuContainer = document.getElementById('menu-container');
+        const cartItems = document.getElementById('cart-items');
+        const subtotalEl = document.getElementById('subtotal');
+        const taxEl = document.getElementById('tax');
+        const totalEl = document.getElementById('total');
+        const orderForm = document.getElementById('order-form');
+        const paymentMethod = document.getElementById('payment-method');
+        const cardFields = document.getElementById('card-fields');
+        const upiFields = document.getElementById('upi-fields');
+        const orderSummaryModal = document.getElementById('order-summary-modal');
+        const orderSummaryDetails = document.getElementById('order-summary-details');
+        const closeSummaryBtn = document.getElementById('close-summary');
+        const newOrderBtn = document.getElementById('new-order');
+        const lastOrderSection = document.getElementById('last-order');
+        const lastOrderDetails = document.getElementById('last-order-details');
+
+        // Initialize the application
+        function init() {
+            renderMenu();
+            updateCartSummary();
+            loadLastOrder();
+            
+            // Event listeners
+            paymentMethod.addEventListener('change', handlePaymentMethodChange);
+            orderForm.addEventListener('submit', handleFormSubmit);
+            closeSummaryBtn.addEventListener('click', () => orderSummaryModal.classList.add('hidden'));
+            newOrderBtn.addEventListener('click', resetForm);
+            
+            // Event delegation for menu items
+            menuContainer.addEventListener('click', handleMenuClick);
+            
+            // Event delegation for cart items
+            cartItems.addEventListener('click', handleCartClick);
+            
+            // Event delegation for quantity changes
+            cartItems.addEventListener('input', handleQuantityChange);
+        }
+
+        // Render menu items
+        function renderMenu() {
+            menuContainer.innerHTML = '';
+            
+            menuItems.forEach(item => {
+                const menuItem = document.createElement('div');
+                menuItem.className = 'menu-item bg-white border border-gray-200 rounded-xl p-4 flex flex-col';
+                menuItem.dataset.id = item.id;
+                
+                menuItem.innerHTML = `
+                    <div class="flex items-start mb-3">
+                        <span class="text-3xl mr-3">${item.image}</span>
+                        <div>
+                            <h3 class="font-semibold text-gray-800">${item.name}</h3>
+                            <p class="text-sm text-gray-600">${item.description}</p>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center mt-auto">
+                        <span class="font-bold text-indigo-700">$${item.price.toFixed(2)}</span>
+                        <button class="add-to-cart bg-indigo-100 text-indigo-700 hover:bg-indigo-200 py-2 px-4 rounded-lg transition duration-300 flex items-center">
+                            <i class="fas fa-plus mr-1"></i> Add
+                        </button>
+                    </div>
+                `;
+                
+                menuContainer.appendChild(menuItem);
+            });
+        }
+
+        // Handle menu item clicks using event delegation
+        function handleMenuClick(e) {
+            if (e.target.classList.contains('add-to-cart') || e.target.closest('.add-to-cart')) {
+                const menuItem = e.target.closest('.menu-item');
+                const itemId = parseInt(menuItem.dataset.id);
+                addToCart(itemId);
+            }
+        }
+
+        // Add item to cart
+        function addToCart(itemId) {
+            const item = menuItems.find(menuItem => menuItem.id === itemId);
+            
+            if (item) {
+                const existingItem = cart.find(cartItem => cartItem.id === itemId);
+                
+                if (existingItem) {
+                    existingItem.quantity += 1;
+                } else {
+                    cart.push({
+                        id: item.id,
+                        name: item.name,
+                        price: item.price,
+                        quantity: 1,
+                        image: item.image
+                    });
+                }
+                
+                updateCartSummary();
+                
+                // Show animation feedback
+                const button = document.querySelector(`.menu-item[data-id="${itemId}"] .add-to-cart`);
+                button.innerHTML = '<i class="fas fa-check mr-1"></i> Added';
+                button.classList.remove('bg-indigo-100', 'text-indigo-700', 'hover:bg-indigo-200');
+                button.classList.add('bg-green-100', 'text-green-700');
+                
+                setTimeout(() => {
+                    button.innerHTML = '<i class="fas fa-plus mr-1"></i> Add';
+                    button.classList.remove('bg-green-100', 'text-green-700');
+                    button.classList.add('bg-indigo-100', 'text-indigo-700', 'hover:bg-indigo-200');
+                }, 1000);
+            }
+        }
+
+        // Handle cart item clicks using event delegation
+        function handleCartClick(e) {
+            if (e.target.classList.contains('remove-item') || e.target.closest('.remove-item')) {
+                const cartItem = e.target.closest('.cart-item');
+                const itemId = parseInt(cartItem.dataset.id);
+                removeFromCart(itemId);
+            }
+        }
+
+        // Remove item from cart
+        function removeFromCart(itemId) {
+            cart = cart.filter(item => item.id !== itemId);
+            updateCartSummary();
+        }
+
+        // Handle quantity changes
+        function handleQuantityChange(e) {
+            if (e.target.classList.contains('item-quantity')) {
+                const cartItem = e.target.closest('.cart-item');
+                const itemId = parseInt(cartItem.dataset.id);
+                const quantity = parseInt(e.target.value);
+                
+                if (quantity < 1) {
+                    removeFromCart(itemId);
+                } else {
+                    const item = cart.find(item => item.id === itemId);
+                    if (item) {
+                        item.quantity = quantity;
+                        updateCartSummary();
+                    }
+                }
+            }
+        }
+
+        // Update cart summary
+        function updateCartSummary() {
+            cartItems.innerHTML = '';
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p class="text-gray-500 text-center py-4">Your cart is empty</p>';
+                subtotalEl.textContent = '$0.00';
+                taxEl.textContent = '$0.00';
+                totalEl.textContent = '$0.00';
+                return;
+            }
+            
+            let subtotal = 0;
+            
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                subtotal += itemTotal;
+                
+                const cartItem = document.createElement('div');
+                cartItem.className = 'cart-item flex items-center justify-between py-3 border-b border-gray-200';
+                cartItem.dataset.id = item.id;
+                
+                cartItem.innerHTML = `
+                    <div class="flex items-center">
+                        <span class="text-xl mr-3">${item.image}</span>
+                        <div>
+                            <h4 class="font-medium text-gray-800">${item.name}</h4>
+                            <p class="text-sm text-gray-600">$${item.price.toFixed(2)}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center">
+                        <input type="number" min="1" value="${item.quantity}" class="item-quantity w-12 text-center border border-gray-300 rounded-lg py-1 mr-2">
+                        <span class="font-medium text-gray-800 mr-4">$${itemTotal.toFixed(2)}</span>
+                        <button class="remove-item text-red-500 hover:text-red-700">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                
+                cartItems.appendChild(cartItem);
+            });
+            
+            const tax = subtotal * taxRate;
+            const total = subtotal + tax + deliveryFee;
+            
+            subtotalEl.textContent = `$${subtotal.toFixed(2)}`;
+            taxEl.textContent = `$${tax.toFixed(2)}`;
+            totalEl.textContent = `$${total.toFixed(2)}`;
+        }
+
+        // Handle payment method change
+        function handlePaymentMethodChange() {
+            const method = paymentMethod.value;
+            
+            // Reset all payment fields
+            cardFields.classList.remove('active');
+            upiFields.classList.remove('active');
+            
+            // Show relevant payment fields
+            if (method === 'card') {
+                cardFields.classList.add('active');
+            } else if (method === 'upi') {
+                upiFields.classList.add('active');
+            }
+        }
+
+        // Handle form submission
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            
+            // Basic validation
+            const name = document.getElementById('name').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const address = document.getElementById('address').value.trim();
+            
+            if (!name || !phone || !address) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            if (cart.length === 0) {
+                alert('Please add at least one item to your order');
+                return;
+            }
+            
+            // Payment validation
+            const paymentMethodValue = paymentMethod.value;
+            if (paymentMethodValue === 'card') {
+                const cardNumber = document.getElementById('card-number').value.trim();
+                const cardExpiry = document.getElementById('card-expiry').value.trim();
+                const cardCVV = document.getElementById('card-cvv').value.trim();
+                const cardName = document.getElementById('card-name').value.trim();
+                
+                if (!cardNumber || !cardExpiry || !cardCVV || !cardName) {
+                    alert('Please fill in all card details');
+                    return;
+                }
+            } else if (paymentMethodValue === 'upi') {
+                const upiId = document.getElementById('upi-id').value.trim();
+                if (!upiId) {
+                    alert('Please enter your UPI ID');
+                    return;
+                }
+            }
+            
+            // Calculate order total
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const tax = subtotal * taxRate;
+            const total = subtotal + tax + deliveryFee;
+            
+            // Create order object
+            const order = {
+                name,
+                phone,
+                address,
+                delivery: document.querySelector('input[name="delivery"]:checked').value,
+                payment: paymentMethodValue,
+                items: [...cart],
+                subtotal,
+                tax,
+                deliveryFee,
+                total,
+                date: new Date().toLocaleString()
+            };
+            
+            // Save to sessionStorage
+            sessionStorage.setItem('lastOrder', JSON.stringify(order));
+            
+            // Show order summary
+            showOrderSummary(order);
+        }
+
+        // Show order summary
+        function showOrderSummary(order) {
+            let itemsHTML = '';
+            order.items.forEach(item => {
+                itemsHTML += `
+                    <div class="flex justify-between py-2">
+                        <span>${item.quantity}x ${item.name}</span>
+                        <span>$${(item.price * item.quantity).toFixed(2)}</span>
+                    </div>
+                `;
+            });
+            
+            orderSummaryDetails.innerHTML = `
+                <div class="bg-gray-50 p-4 rounded-lg mb-4">
+                    <h3 class="font-semibold text-gray-800 mb-2">Order Details</h3>
+                    ${itemsHTML}
+                    <div class="border-t border-gray-200 mt-2 pt-2">
+                        <div class="flex justify-between">
+                            <span>Subtotal:</span>
+                            <span>$${order.subtotal.toFixed(2)}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Delivery Fee:</span>
+                            <span>$${order.deliveryFee.toFixed(2)}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Tax:</span>
+                            <span>$${order.tax.toFixed(2)}</span>
+                        </div>
+                        <div class="flex justify-between font-bold mt-1">
+                            <span>Total:</span>
+                            <span>$${order.total.toFixed(2)}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <h3 class="font-semibold text-gray-800 mb-2">Delivery Information</h3>
+                    <p><strong>Name:</strong> ${order.name}</p>
+                    <p><strong>Phone:</strong> ${order.phone}</p>
+                    <p><strong>Address:</strong> ${order.address}</p>
+                    <p><strong>Delivery Option:</strong> ${order.delivery === 'home' ? 'Home Delivery' : 'Pickup'}</p>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-gray-800 mb-2">Payment Method</h3>
+                    <p>${order.payment === 'card' ? 'Credit/Debit Card' : order.payment === 'upi' ? 'UPI' : 'Cash on Delivery'}</p>
+                </div>
+            `;
+            
+            orderSummaryModal.classList.remove('hidden');
+        }
+
+        // Reset form for new order
+        function resetForm() {
+            orderForm.reset();
+            cart = [];
+            updateCartSummary();
+            orderSummaryModal.classList.add('hidden');
+            handlePaymentMethodChange(); // Reset payment fields
+        }
+
+        // Load last order from sessionStorage
+        function loadLastOrder() {
+            const lastOrder = sessionStorage.getItem('lastOrder');
+            
+            if (lastOrder) {
+                const order = JSON.parse(lastOrder);
+                lastOrderSection.classList.remove('hidden');
+                
+                let itemsHTML = '';
+                order.items.forEach(item => {
+                    itemsHTML += `
+                        <div class="flex justify-between text-sm py-1">
+                            <span>${item.quantity}x ${item.name}</span>
+                            <span>$${(item.price * item.quantity).toFixed(2)}</span>
+                        </div>
+                    `;
+                });
+                
+                lastOrderDetails.innerHTML = `
+                    <div class="text-sm">
+                        ${itemsHTML}
+                        <div class="flex justify-between font-medium mt-1 pt-1 border-t border-indigo-100">
+                            <span>Total:</span>
+                            <span>$${order.total.toFixed(2)}</span>
+                        </div>
+                        <p class="text-xs text-indigo-600 mt-2">${order.date}</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
